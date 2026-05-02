@@ -1,0 +1,47 @@
+server:
+  port: 8097
+
+spring:
+  application:
+    name: SagaOrchestrationPOC
+  datasource:
+    url: jdbc:postgresql://localhost:5433/sagadb
+    username: saga
+    password: saga123
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  error:
+    include-message: always
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+logging:
+  level:
+    com.saga: INFO
+    org.hibernate.SQL: WARN
+
+# Saga configuration — failure simulation thresholds
+saga:
+  payment:
+    insufficient-balance-threshold: 0.0   # amount <= 0 always fails
+  inventory:
+    out-of-stock-sku-prefix: "OUT-"        # SKUs starting with OUT- simulate out-of-stock
+  shipping:
+    blocked-region-prefix: "BLOCKED-"     # regions starting with BLOCKED- simulate unavailable

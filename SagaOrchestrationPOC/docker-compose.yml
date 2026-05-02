@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: saga-postgres
+    environment:
+      POSTGRES_DB: sagadb
+      POSTGRES_USER: saga
+      POSTGRES_PASSWORD: saga123
+    ports:
+      - "5433:5432"
+    volumes:
+      - saga-postgres-data:/var/lib/postgresql/data
+      - ./src/main/resources/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saga -d sagadb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - saga-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: saga-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@saga.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - saga-network
+
+volumes:
+  saga-postgres-data:
+
+networks:
+  saga-network:
+    driver: bridge
